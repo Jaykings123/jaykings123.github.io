@@ -15,6 +15,8 @@
     <meta name="twitter:card" content="summary" />
     <meta name="theme-color" content="#F4F4EE" />
     <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
       // Pick the theme before first paint: a stored choice, else the system's light or dark.
       (function () {
@@ -26,9 +28,9 @@
         if (!chrome[theme]) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = theme;
         document.querySelector('meta[name="theme-color"]').setAttribute('content', chrome[theme]);
+        document.querySelector('link[rel="icon"]').setAttribute('href', '/favicon-' + theme + '.svg');
       })();
     </script>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
     <div id="root"></div>

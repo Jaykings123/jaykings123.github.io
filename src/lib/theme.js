@@ -33,6 +33,7 @@ export function themeColor(name) {
 function apply(next) {
   root.dataset.theme = next;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', CHROME[next]);
+  document.querySelector('link[rel="icon"]')?.setAttribute('href', `/favicon-${next}.svg`);
   // Listeners redraw synchronously, so the new snapshot already has the new colours.
   flushSync(() => window.dispatchEvent(new CustomEvent(EVENT, { detail: next })));
 }

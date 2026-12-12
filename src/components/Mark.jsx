@@ -1,11 +1,11 @@
-// Three ranked bars: the shape of a search result list, which is also the site's mark.
-export default function Mark({ size = 22 }) {
+// A J at the narrowest width and a V at the widest: the same width axis the
+// hero name plays with. Hovering the wordmark makes them trade widths.
+// public/favicon-*.svg are this mark outlined from the same font instances.
+export default function Mark() {
   return (
-    <svg className="mark" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-      <rect width="32" height="32" rx="4" className="mark-ground" />
-      <rect x="7" y="9" width="18" height="3" className="mark-top" />
-      <rect x="7" y="15" width="13" height="3" className="mark-bar" />
-      <rect x="7" y="21" width="8" height="3" className="mark-bar" opacity=".55" />
-    </svg>
+    <span className="mark" aria-hidden="true">
+      <span className="mark-j">J</span>
+      <span className="mark-v">V</span>
+    </span>
   );
 }
