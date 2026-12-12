@@ -1,139 +1,48 @@
-import { useEffect, useState, useRef } from 'react';
-import { aboutText } from '../data/portfolio';
-import { FiClock, FiActivity, FiUser, FiAward } from 'react-icons/fi';
+import { courses, toolkit } from '../data/portfolio';
+import DitherPortrait from './DitherPortrait';
 
-const LOG_TEMPLATES = [
-    "Connected to Pinecone cluster (region: us-east-1)",
-    "Indexing DocMatchNet paper... chunk size: 512, overlap: 64",
-    "Loaded joint-embedding weights for JEPA encoder",
-    "Embedding query: 'How does JEPA compare to autoregressive models?'",
-    "Vector search completed in 18ms - found 4 matches",
-    "Running ROUGE evaluation on summarized chunks",
-    "Triggering n8n financial automation webhook",
-    "System status: VRAM footprint stable, Core temp 44°C",
-    "Compiling facial expression feature matrix",
-    "Optimizing OpenCV video feed frame rate - average 40fps",
-    "Synced stock chart visual analysis to Telegram bot API"
-];
-
-export default function About() {
-    const [currentTime, setCurrentTime] = useState('');
-    const [synapticLogs, setSynapticLogs] = useState([
-        `[INFO] Initialized Jay's Synaptic Core...`,
-        `[INFO] Connecting RAG nodes...`,
-        `[SUCCESS] Online`
-    ]);
-    const logScrollRef = useRef(null);
-
-    // Dynamic Clock
-    useEffect(() => {
-        const updateClock = () => {
-            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            setCurrentTime(time);
-        };
-        updateClock();
-        const interval = setInterval(updateClock, 1000);
-        return () => clearInterval(interval);
-    }, []);
-
-    // Synaptic Log Appender
-    useEffect(() => {
-        const interval = setInterval(() => {
-            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            const randomLog = LOG_TEMPLATES[Math.floor(Math.random() * LOG_TEMPLATES.length)];
-            const prefixes = ['[INFO]', '[DEBUG]', '[SUCCESS]', '[MONITOR]'];
-            const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
-
-            setSynapticLogs(prev => {
-                const updated = [...prev, `[${time}] ${prefix} ${randomLog}`];
-                // Keep last 15 logs
-                return updated.slice(-15);
-            });
-        }, 4000);
-        return () => clearInterval(interval);
-    }, []);
-
-    // Keep log scrolled to bottom
-    useEffect(() => {
-        if (logScrollRef.current) {
-            logScrollRef.current.scrollTop = logScrollRef.current.scrollHeight;
-        }
-    }, [synapticLogs]);
-
-    return (
-        <section id="about" className="about-section reveal">
-            <h2 className="section-heading">ABOUT ME</h2>
-
-            <div className="about-bento-grid">
-                {/* 1. Portrait Card */}
-                <div className="bento-card bento-photo glow-card">
-                    <div className="photo-wrapper">
-                        <img src="/images/profile.jpg" alt="Jay Viramgami Portrait" />
-                        <div className="scanner-line" />
-                    </div>
-                    <div className="photo-info">
-                        <h3>Jay Viramgami</h3>
-                        <p>AI/ML Engineer</p>
-                    </div>
-                </div>
-
-                {/* 2. Statement / Bio Card */}
-                <div className="bento-card bento-bio glow-card">
-                    <div className="card-header-icon">
-                        <FiUser /> <span>MISSION PROFILE</span>
-                    </div>
-                    <p className="statement">{aboutText.statement}</p>
-                    <p className="description">{aboutText.description}</p>
-
-                    <div className="time-badge-container">
-                        <div className="info-chip">
-                            <FiClock /> <span>{currentTime || "Ahmedabad, IN"}</span>
-                        </div>
-                        <div className="info-chip pulse-container">
-                            <span className="pulse-dot green" /> <span>Available for Roles</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 3. Statistics Grid Card */}
-                <div className="bento-card bento-stats glow-card">
-                    <div className="card-header-icon">
-                        <FiAward /> <span>PERFORMANCE METRICS</span>
-                    </div>
-                    <div className="bento-stats-grid">
-                        <div className="bento-stat-box">
-                            <strong>3</strong>
-                            <span>Internships completed</span>
-                        </div>
-                        <div className="bento-stat-box">
-                            <strong>60%</strong>
-                            <span>Manual process reduction</span>
-                        </div>
-                        <div className="bento-stat-box">
-                            <strong>10+</strong>
-                            <span>NLP models deployed</span>
-                        </div>
-                        <div className="bento-stat-box">
-                            <strong>8.35</strong>
-                            <span>AI & ML CGPA</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 4. Synaptic Action Logs */}
-                <div className="bento-card bento-logs glow-card">
-                    <div className="card-header-icon">
-                        <FiActivity /> <span>SYNAPTIC CORE TELEMETRY</span>
-                    </div>
-                    <div className="synaptic-log-screen" ref={logScrollRef}>
-                        {synapticLogs.map((log, i) => (
-                            <div key={i} className="log-line">
-                                <span className="log-arrow">&gt;</span> {log}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
+export default function About({ reduced }) {
+  return (
+    <section className="section" id="about" aria-labelledby="about-title">
+      <div className="wrap about">
+        <DitherPortrait src="/images/jay-portrait-2026.jpg" alt="Jay Viramgami, smiling, in a black t-shirt and clear-framed glasses" reduced={reduced} />
+        <div className="about-text">
+          <h2 id="about-title">About</h2>
+          <p className="about-lede">
+            I’m an AI/ML engineer in Ahmedabad. I finished a B.E. in Artificial Intelligence and Machine Learning at LD College of Engineering in May 2026.
+          </p>
+          <p>
+            Most of my work is the engineering around a model: the guard between an LLM and a database, the load tests that show a deployment will hold, the tests that catch a provider failing. I’m glad to talk about agent runtimes, LLM serving, or the DocMatchNet work with anyone building ranking systems.
+          </p>
+          <dl className="toolkit">
+            {toolkit.map((t) => (
+              <div key={t.group}>
+                <dt>{t.group}</dt>
+                <dd>{t.items.join(', ')}</dd>
+              </div>
+            ))}
+          </dl>
+          <h3 className="courses-title">Courses</h3>
+          <ul className="courses">
+            {courses.map((c) => (
+              <li key={c.title}>
+                <span>
+                  {c.href ? (
+                    <a className="text-link" href={c.href} target="_blank" rel="noreferrer">
+                      {c.title}
+                      <span className="visually-hidden"> (certificate, opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    c.title
+                  )}
+                </span>
+                <span className="course-by">{c.by}</span>
+                <span className="course-year">{c.year}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
 }

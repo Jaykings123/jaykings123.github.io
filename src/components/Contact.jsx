@@ -1,71 +1,79 @@
-import { personalInfo } from '../data/portfolio';
-import { FiMail, FiMapPin, FiBookOpen, FiShare2, FiFileText } from 'react-icons/fi';
+import { useEffect, useRef, useState } from 'react';
+import { person } from '../data/portfolio';
+
+function useLocalTime(timeZone) {
+  const format = () => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date());
+  const [time, setTime] = useState(format);
+  useEffect(() => {
+    const id = window.setInterval(() => setTime(format()), 20000);
+    return () => window.clearInterval(id);
+    // format is stable for a given time zone
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeZone]);
+  return time;
+}
 
 export default function Contact() {
-    return (
-        <>
-            <section id="contact" className="contact-section reveal">
-                <h2 className="section-heading">CONTACT</h2>
+  const time = useLocalTime(person.timeZone);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
 
-                <div className="contact-grid-custom">
-                    {/* Card 1: Email */}
-                    <div className="contact-card-item glow-card">
-                        <div className="card-icon"><FiMail /></div>
-                        <p className="col-label">EMAIL</p>
-                        <a href={`mailto:${personalInfo.email}`} className="col-value">
-                            {personalInfo.email}
-                        </a>
-                    </div>
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-                    {/* Card 2: Education */}
-                    <div className="contact-card-item glow-card">
-                        <div className="card-icon"><FiBookOpen /></div>
-                        <p className="col-label">EDUCATION</p>
-                        <p className="col-value">B.E. AI &amp; ML · CGPA 8.35</p>
-                    </div>
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(person.email);
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${person.email}`;
+    }
+  };
 
-                    {/* Card 3: Location */}
-                    <div className="contact-card-item glow-card">
-                        <div className="card-icon"><FiMapPin /></div>
-                        <p className="col-label">LOCATION</p>
-                        <p className="col-value">{personalInfo.location}</p>
-                    </div>
-
-                    {/* Card 4: Socials */}
-                    <div className="contact-card-item glow-card">
-                        <div className="card-icon"><FiShare2 /></div>
-                        <p className="col-label">SOCIAL LINKS</p>
-                        <div className="social-links-custom">
-                            <a href={personalInfo.social.github} target="_blank" rel="noopener noreferrer">
-                                Github
-                            </a>
-                            <a href={personalInfo.social.linkedin} target="_blank" rel="noopener noreferrer">
-                                LinkedIn
-                            </a>
-                            <a href={personalInfo.social.twitter} target="_blank" rel="noopener noreferrer">
-                                Twitter
-                            </a>
-                        </div>
-                    </div>
-
-                    {/* Card 5: Resume */}
-                    <div className="contact-card-item glow-card">
-                        <div className="card-icon"><FiFileText /></div>
-                        <p className="col-label">RESUME</p>
-                        <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer" className="col-value download-link">
-                            Download latest PDF
-                        </a>
-                    </div>
-                </div>
-            </section>
-
-            <footer className="footer-custom">
-                <p className="credit">
-                    Designed and Developed by{' '}
-                    <a href="#home">Jay Viramgami</a>
-                </p>
-                <p>&copy; 2026 · AI Engineer Portfolio</p>
-            </footer>
-        </>
-    );
+  return (
+    <section className="section contact" id="contact" aria-labelledby="contact-title">
+      <div className="wrap">
+        <div className="section-head">
+          <h2 id="contact-title">Contact</h2>
+          <p className="section-lede">
+            Email reaches me fastest. It’s <time>{time}</time> in {person.city} right now.
+          </p>
+        </div>
+        <div className="contact-email">
+          <a className="email-link" href={`mailto:${person.email}`}>
+            {person.email}
+          </a>
+          <button type="button" className="button button-accent copy-button" onClick={copy}>
+            {copied ? 'Copied' : 'Copy address'}
+          </button>
+          <span className="visually-hidden" aria-live="polite">
+            {copied ? 'Email address copied' : ''}
+          </span>
+        </div>
+        <ul className="contact-links">
+          {person.links.map((link) => (
+            <li key={link.label}>
+              <a className="text-link" href={link.href} target="_blank" rel="noreferrer">
+                {link.label}
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+          <li>
+            <a className="text-link" href={person.resume} target="_blank" rel="noreferrer">
+              Résumé<span className="link-note"> (PDF)</span>
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <footer className="wrap site-footer">
+        <p>© 2026 {person.name}</p>
+        <p>
+          Updated <time dateTime={person.updated.iso}>{person.updated.label}</time>
+        </p>
+      </footer>
+    </section>
+  );
 }

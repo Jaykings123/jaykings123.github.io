@@ -1,87 +1,74 @@
-import { useState, useEffect, useCallback } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-import Loading from './components/Loading';
-import Cursor from './components/Cursor';
-import Navbar from './components/Navbar';
-import SocialSidebar from './components/SocialSidebar';
-import Landing from './components/Landing';
+import { useCallback, useEffect, useState } from 'react';
 import About from './components/About';
-import WhatIDo from './components/WhatIDo';
-import Career from './components/Career';
-import Work from './components/Work';
-import TechStack from './components/TechStack';
-import Research from './components/Research';
 import Contact from './components/Contact';
-import AIAgentBot from './components/AIAgentBot';
+import Experience from './components/Experience';
+import Header from './components/Header';
+import Hero from './components/Hero';
+import Projects from './components/Projects';
+import Research from './components/Research';
+import { projects } from './data/portfolio';
 
-gsap.registerPlugin(ScrollTrigger);
+function useReducedMotion() {
+  const query = '(prefers-reduced-motion: reduce)';
+  const [reduced, setReduced] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const onChange = () => setReduced(media.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+  return reduced;
+}
 
 export default function App() {
-  const [loading, setLoading] = useState(true);
+  const reduced = useReducedMotion();
+  const [openId, setOpenId] = useState(() => {
+    const fromHash = window.location.hash.match(/^#project-(.+)$/)?.[1];
+    return projects.some((p) => p.id === fromHash) ? fromHash : projects[0].id;
+  });
 
-  const onLoadComplete = useCallback(() => {
-    setLoading(false);
+  // The page renders after load, so the browser's own jump to a #fragment misses.
+  // Shared links such as /#research land in the right place this way.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    const node = document.getElementById(id);
+    if (node) requestAnimationFrame(() => node.scrollIntoView({ block: 'start' }));
   }, []);
 
-  useEffect(() => {
-    // Global mouse position tracker for CSS border glow effects
-    const handleMouseMove = (e) => {
-      document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
-      document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (loading) return;
-
-    // Animate all .reveal elements on scroll
-    const reveals = document.querySelectorAll('.reveal');
-    reveals.forEach((el) => {
-      gsap.to(el, {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 85%',
-          once: true,
-        },
+  // Search results and map points land here: a project opens its row, anything else scrolls to its section.
+  const openTarget = useCallback(
+    (target) => {
+      const id = target.type === 'project' ? `project-${target.id}` : target.id;
+      if (target.type === 'project') setOpenId(target.id);
+      requestAnimationFrame(() => {
+        const node = document.getElementById(id);
+        if (!node) return;
+        node.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        const focusable = target.type === 'project' ? node.querySelector('button') : node.querySelector('h2');
+        if (focusable) {
+          if (focusable.tagName === 'H2') focusable.setAttribute('tabindex', '-1');
+          focusable.focus({ preventScroll: true });
+        }
       });
-    });
-
-    // Refresh ScrollTrigger after everything is rendered
-    ScrollTrigger.refresh();
-
-    return () => {
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-    };
-  }, [loading]);
+    },
+    [reduced],
+  );
 
   return (
     <>
-      {loading && <Loading onComplete={onLoadComplete} />}
-      <Cursor />
-      <Navbar />
-      <SocialSidebar />
+      <a className="skip-link" href="#projects">
+        Skip to projects
+      </a>
+      <Header />
       <main>
-        <Landing />
-        <About />
-        <WhatIDo />
-        <Career />
-        <Work />
-        <TechStack />
+        <Hero onOpen={openTarget} reduced={reduced} />
+        <Projects openId={openId} setOpenId={setOpenId} />
         <Research />
+        <Experience />
+        <About reduced={reduced} />
         <Contact />
       </main>
-      <AIAgentBot />
     </>
   );
 }
