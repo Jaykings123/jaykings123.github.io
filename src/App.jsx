@@ -6,7 +6,9 @@ import Header from './components/Header';
 import Hero from './components/Hero';
 import Projects from './components/Projects';
 import Research from './components/Research';
+import Shortcuts from './components/Shortcuts';
 import { projects } from './data/portfolio';
+import { followSystem } from './lib/theme';
 
 function useReducedMotion() {
   const query = '(prefers-reduced-motion: reduce)';
@@ -36,6 +38,8 @@ export default function App() {
     if (node) requestAnimationFrame(() => node.scrollIntoView({ block: 'start' }));
   }, []);
 
+  useEffect(() => followSystem(), []);
+
   // Search results and map points land here: a project opens its row, anything else scrolls to its section.
   const openTarget = useCallback(
     (target) => {
@@ -63,12 +67,13 @@ export default function App() {
       <Header />
       <main>
         <Hero onOpen={openTarget} reduced={reduced} />
-        <Projects openId={openId} setOpenId={setOpenId} />
+        <Projects openId={openId} setOpenId={setOpenId} reduced={reduced} />
         <Research />
         <Experience />
         <About reduced={reduced} />
-        <Contact />
+        <Contact reduced={reduced} />
       </main>
+      <Shortcuts onJump={openTarget} />
     </>
   );
 }

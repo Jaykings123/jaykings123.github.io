@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 const BASE = 100;
 const AMP = 60;
 
-export default function KineticName({ text, reduced }) {
+export default function KineticName({ text, reduced, sweep = true }) {
   const ref = useRef(null);
   const words = text.split(' ');
 
@@ -53,7 +53,7 @@ export default function KineticName({ text, reduced }) {
     const current = chars.map(() => BASE);
     let target = chars.map(() => BASE);
     let raf = 0;
-    let sweepUntil = performance.now() + 2200;
+    let sweepUntil = sweep ? performance.now() + 2200 : 0;
     const sweepStart = performance.now() + 500;
     let pointerX = null;
 
@@ -114,7 +114,7 @@ export default function KineticName({ text, reduced }) {
       hero.removeEventListener('pointermove', onMove);
       hero.removeEventListener('pointerleave', onLeave);
     };
-  }, [reduced, text]);
+  }, [reduced, sweep, text]);
 
   return (
     <span className="kinetic" ref={ref} aria-hidden="true">

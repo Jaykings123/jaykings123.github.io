@@ -7,6 +7,18 @@ import KineticName from './KineticName';
 const corpus = createCorpus();
 const suggestions = ['retrieval', 'vLLM', 'LoRA', 'PostgreSQL', 'approvals', 'summarization'];
 
+function useClock(timeZone) {
+  const format = () => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date());
+  const [time, setTime] = useState(format);
+  useEffect(() => {
+    const id = window.setInterval(() => setTime(format()), 15000);
+    return () => window.clearInterval(id);
+    // format only depends on the time zone
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeZone]);
+  return time;
+}
+
 function Highlighted({ text, terms }) {
   return text.split(/([A-Za-z0-9]+)/).map((part, i) => (i % 2 === 1 && terms.has(normalize(part)) ? <mark key={i}>{part}</mark> : part));
 }
@@ -17,6 +29,7 @@ export default function Hero({ onOpen, reduced }) {
   const result = useMemo(() => search(corpus, deferred), [deferred]);
   const inputRef = useRef(null);
   const inputId = useId();
+  const time = useClock(person.timeZone);
 
   useEffect(() => {
     const onKey = (event) => {
@@ -69,6 +82,12 @@ export default function Hero({ onOpen, reduced }) {
             <div>
               <dt>Research</dt>
               <dd>DocMatchNet-JEPA, on doctor–patient matching</dd>
+            </div>
+            <div>
+              <dt>Local time</dt>
+              <dd>
+                <time className="clock">{time}</time> in {person.city}, India
+              </dd>
             </div>
           </dl>
         </div>

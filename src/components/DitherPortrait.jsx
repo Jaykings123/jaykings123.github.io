@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { themeColor } from '../lib/theme';
 
 // The portrait is drawn as an 8×8 ordered (Bayer) dither in two colours.
 // Pointing at it steps the resolution up and then shows the photograph.
@@ -7,13 +8,16 @@ const BAYER = [
   0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17,
   57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21,
 ];
-const DARK = [22, 23, 24];
-const LIGHT = [226, 226, 221];
+const triplet = (name, fallback) => {
+  const parts = themeColor(name).split(/\s+/).map(Number);
+  return parts.length === 3 && parts.every((n) => Number.isFinite(n)) ? parts : fallback;
+};
 
 export default function DitherPortrait({ src, alt, reduced }) {
   const canvasRef = useRef(null);
   const imageRef = useRef(null);
   const timers = useRef([]);
+  const colsRef = useRef(168);
   const [revealed, setRevealed] = useState(false);
 
   const render = (cols) => {
@@ -21,6 +25,9 @@ export default function DitherPortrait({ src, alt, reduced }) {
     const img = imageRef.current;
     if (!canvas || !img?.naturalWidth) return;
     const rows = Math.round(cols * 1.25);
+    const DARK = triplet('--c-dither-dark', [22, 23, 24]);
+    const LIGHT = triplet('--c-dither-light', [226, 226, 221]);
+    colsRef.current = cols;
     canvas.width = cols;
     canvas.height = rows;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -76,8 +83,13 @@ export default function DitherPortrait({ src, alt, reduced }) {
     const draw = () => render(168);
     if (img.complete) draw();
     else img.addEventListener('load', draw, { once: true });
+    const onTheme = () => render(colsRef.current);
+    window.addEventListener('themechange', onTheme);
     const pending = timers.current;
-    return () => pending.forEach(clearTimeout);
+    return () => {
+      pending.forEach(clearTimeout);
+      window.removeEventListener('themechange', onTheme);
+    };
   }, []);
 
   const clear = () => {

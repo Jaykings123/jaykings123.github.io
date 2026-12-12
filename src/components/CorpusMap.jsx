@@ -1,12 +1,17 @@
 import { useEffect, useRef } from 'react';
+import { themeColor } from '../lib/theme';
 
 // Every sentence on the site is one square, placed by text similarity.
 // A query lights its matches and draws retrieval lines from the query to the top results.
 
-const PAPER = '238 238 234';
-const PINK = '255 90 46';
-const DEEP = '22 23 24';
-const SURFACE = '32 33 36';
+// Colours come from the theme as "r g b" triplets and are re-read when it changes.
+const palette = { ink: '238 238 234', accent: '255 90 46', accentInk: '22 23 24', surface: '32 33 36' };
+const readPalette = () => {
+  palette.ink = themeColor('--c-ink') || palette.ink;
+  palette.accent = themeColor('--c-accent') || palette.accent;
+  palette.accentInk = themeColor('--c-accent-ink') || palette.accentInk;
+  palette.surface = themeColor('--c-surface') || palette.surface;
+};
 const FONT = '"Departure Mono", ui-monospace, monospace';
 
 const easeOut = (t) => 1 - (1 - t) ** 3;
@@ -58,10 +63,10 @@ export default function CorpusMap({ corpus, result, onOpen, reduced }) {
       if (lx + width > w - 4) lx = x - 12 - width;
       lx = Math.max(4, Math.min(lx, w - width - 4));
       const ly = Math.min(Math.max(4, y - height / 2), h - height - 4);
-      ctx.fillStyle = emphasis ? `rgb(${PINK})` : `rgb(${SURFACE} / 0.94)`;
+      ctx.fillStyle = emphasis ? `rgb(${palette.accent})` : `rgb(${palette.surface} / 0.94)`;
       ctx.fillRect(lx, ly, width, height);
       lines.forEach((line, i) => {
-        ctx.fillStyle = emphasis ? `rgb(${DEEP})` : i === 0 ? `rgb(${PAPER})` : `rgb(${PAPER} / 0.7)`;
+        ctx.fillStyle = emphasis ? `rgb(${palette.accentInk})` : i === 0 ? `rgb(${palette.ink})` : `rgb(${palette.ink} / 0.7)`;
         ctx.fillText(line, lx + 6, ly + 15 + i * 14);
       });
     }
@@ -95,7 +100,7 @@ export default function CorpusMap({ corpus, result, onOpen, reduced }) {
 
       // Links between similar sentences, faint, and pink where both ends match.
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgb(${PAPER} / ${active ? 0.1 : 0.16})`;
+      ctx.strokeStyle = `rgb(${palette.ink} / ${active ? 0.1 : 0.16})`;
       ctx.beginPath();
       const reach = Math.max(w, h) * 0.22;
       const short = (i, j) => Math.hypot(screen[i][0] - screen[j][0], screen[i][1] - screen[j][1]) < reach;
@@ -107,7 +112,7 @@ export default function CorpusMap({ corpus, result, onOpen, reduced }) {
       });
       ctx.stroke();
       if (active) {
-        ctx.strokeStyle = `rgb(${PINK} / ${0.45 * q})`;
+        ctx.strokeStyle = `rgb(${palette.accent} / ${0.45 * q})`;
         ctx.beginPath();
         corpus.links.forEach(([i, j]) => {
           if (!(res.scores[i] > 0 && res.scores[j] > 0) || !short(i, j)) return;
@@ -118,7 +123,7 @@ export default function CorpusMap({ corpus, result, onOpen, reduced }) {
       }
 
       // Unmatched points first, so matches sit on top.
-      ctx.fillStyle = `rgb(${PAPER} / ${active ? 0.42 : 0.6})`;
+      ctx.fillStyle = `rgb(${palette.ink} / ${active ? 0.42 : 0.6})`;
       points.forEach((p, i) => {
         if (res.scores[i] > 0) return;
         const size = p.kind === 'Project' ? 6 : 4;
@@ -141,7 +146,7 @@ export default function CorpusMap({ corpus, result, onOpen, reduced }) {
         ax /= total;
         ay /= total;
         ay = Math.max(28, ay - 34);
-        ctx.strokeStyle = `rgb(${PINK} / 0.85)`;
+        ctx.strokeStyle = `rgb(${palette.accent} / 0.85)`;
         ctx.lineWidth = 1;
         top.forEach((id) => {
           const [x, y] = screen[id];
@@ -157,12 +162,12 @@ export default function CorpusMap({ corpus, result, onOpen, reduced }) {
         if (s <= 0) return;
         const grow = 5 + 7 * Math.min(1, s / max) * q;
         const [x, y] = screen[i];
-        ctx.fillStyle = `rgb(${PINK})`;
+        ctx.fillStyle = `rgb(${palette.accent})`;
         ctx.fillRect(Math.round(x - grow / 2), Math.round(y - grow / 2), Math.round(grow), Math.round(grow));
       });
 
       if (active) {
-        ctx.strokeStyle = `rgb(${PINK})`;
+        ctx.strokeStyle = `rgb(${palette.accent})`;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(ax - 7, ay);
@@ -181,7 +186,7 @@ export default function CorpusMap({ corpus, result, onOpen, reduced }) {
       if (hover >= 0 && !top.includes(hover)) {
         const p = points[hover];
         const [x, y] = screen[hover];
-        ctx.strokeStyle = `rgb(${PAPER})`;
+        ctx.strokeStyle = `rgb(${palette.ink})`;
         ctx.lineWidth = 1;
         ctx.strokeRect(Math.round(x - 6) + 0.5, Math.round(y - 6) + 0.5, 12, 12);
         label(x, y, [p.source, p.kind.toLowerCase()], false);
@@ -229,6 +234,15 @@ export default function CorpusMap({ corpus, result, onOpen, reduced }) {
       if (i >= 0) live.current.onOpen(points[i].target);
     };
 
+    // Redraw at once on a theme change, so the view transition captures the new colours.
+    const onTheme = () => {
+      readPalette();
+      cancelAnimationFrame(raf);
+      draw(performance.now());
+    };
+    readPalette();
+    window.addEventListener('themechange', onTheme);
+
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
     const io = new IntersectionObserver(([entry]) => {
@@ -248,6 +262,7 @@ export default function CorpusMap({ corpus, result, onOpen, reduced }) {
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('click', onClick);
+      window.removeEventListener('themechange', onTheme);
     };
   }, [corpus, reduced]);
 

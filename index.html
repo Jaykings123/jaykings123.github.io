@@ -13,8 +13,21 @@
     <meta property="og:description" content="Agentic workflows, natural-language-to-data systems, RAG pipelines and private LLM infrastructure, with the numbers behind them." />
     <meta property="og:image" content="https://www.jayviramgami.me/images/jay-portrait-2026.jpg" />
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#161718" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#F4F4EE" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Pick the theme before first paint: a stored choice, else the system's light or dark.
+      (function () {
+        var chrome = { light: '#F4F4EE', dark: '#161718', blue: '#1F2BFF' };
+        var theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (e) {}
+        if (!chrome[theme]) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', chrome[theme]);
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

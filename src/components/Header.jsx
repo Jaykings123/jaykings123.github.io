@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { person } from '../data/portfolio';
 import Mark from './Mark';
+import ThemeSwitch from './ThemeSwitch';
 
 const sections = [
   ['projects', 'Projects'],
@@ -71,6 +72,7 @@ export default function Header() {
           </ul>
         </nav>
         <div className="header-tools">
+          <ThemeSwitch />
           <a className="header-resume" href={person.resume} target="_blank" rel="noreferrer">
             Résumé<span className="visually-hidden"> (PDF, opens in a new tab)</span>
           </a>

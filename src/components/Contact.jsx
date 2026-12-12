@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { person } from '../data/portfolio';
+import KineticName from './KineticName';
+import { openShortcuts } from '../lib/theme';
 
 function useLocalTime(timeZone) {
   const format = () => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date());
@@ -13,7 +15,7 @@ function useLocalTime(timeZone) {
   return time;
 }
 
-export default function Contact() {
+export default function Contact({ reduced }) {
   const time = useLocalTime(person.timeZone);
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
@@ -42,7 +44,8 @@ export default function Contact() {
         </div>
         <div className="contact-email">
           <a className="email-link" href={`mailto:${person.email}`}>
-            {person.email}
+            <span className="visually-hidden">{person.email}</span>
+            <KineticName text={person.email} reduced={reduced} sweep={false} />
           </a>
           <button type="button" className="button button-accent copy-button" onClick={copy}>
             {copied ? 'Copied' : 'Copy address'}
@@ -70,6 +73,9 @@ export default function Contact() {
       </div>
       <footer className="wrap site-footer">
         <p>© 2026 {person.name}</p>
+        <button type="button" className="footer-keys" onClick={openShortcuts}>
+          Press <kbd>?</kbd> for keyboard shortcuts
+        </button>
         <p>
           Updated <time dateTime={person.updated.iso}>{person.updated.label}</time>
         </p>
