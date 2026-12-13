@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 const BASE = 100;
 const AMP = 60;
 
-export default function KineticName({ text, reduced, sweep = true }) {
+export default function KineticName({ text, reduced, sweep = true, stacked = false }) {
   const ref = useRef(null);
   const words = text.split(' ');
 
@@ -14,7 +14,6 @@ export default function KineticName({ text, reduced, sweep = true }) {
     const node = ref.current;
     const host = node.parentElement;
     const fit = () => {
-      const stacked = host.clientWidth < 640;
       node.dataset.stacked = stacked ? 'true' : 'false';
       node.style.fontSize = '100px';
       // Measure at the resting width, whatever the animation is doing.
@@ -44,7 +43,7 @@ export default function KineticName({ text, reduced, sweep = true }) {
       ro.disconnect();
       fonts?.removeEventListener?.('loadingdone', fit);
     };
-  }, [text]);
+  }, [text, stacked]);
 
   useEffect(() => {
     if (reduced) return undefined;
@@ -93,7 +92,6 @@ export default function KineticName({ text, reduced, sweep = true }) {
       if (!raf) raf = requestAnimationFrame(tick);
     };
 
-    const hero = node.closest('section') ?? node;
     const onMove = (event) => {
       if (event.pointerType === 'touch') return;
       pointerX = event.clientX;
@@ -106,13 +104,14 @@ export default function KineticName({ text, reduced, sweep = true }) {
       target = chars.map(() => BASE);
       kick();
     };
-    hero.addEventListener('pointermove', onMove);
-    hero.addEventListener('pointerleave', onLeave);
+    node.addEventListener('pointermove', onMove);
+    node.addEventListener('pointerleave', onLeave);
     kick();
     return () => {
       cancelAnimationFrame(raf);
-      hero.removeEventListener('pointermove', onMove);
-      hero.removeEventListener('pointerleave', onLeave);
+      chars.forEach((el) => { el.style.fontStretch = ''; });
+      node.removeEventListener('pointermove', onMove);
+      node.removeEventListener('pointerleave', onLeave);
     };
   }, [reduced, sweep, text]);
 

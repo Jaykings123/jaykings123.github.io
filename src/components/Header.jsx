@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { person } from '../data/portfolio';
 import Mark from './Mark';
+import Search from './Search';
 import ThemeSwitch from './ThemeSwitch';
 
 const sections = [
@@ -11,7 +12,7 @@ const sections = [
   ['contact', 'Contact'],
 ];
 
-export default function Header() {
+export default function Header({ reduced, onOpen }) {
   const [active, setActive] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -56,7 +57,7 @@ export default function Header() {
   return (
     <header className="site-header" data-tone={tone}>
       <div className="wrap header-inner">
-        <a className="wordmark" href="#top" onClick={() => setMenuOpen(false)}>
+        <a className="wordmark" href="#top" aria-label={`${person.name}, back to top`} onClick={() => setMenuOpen(false)}>
           <Mark />
           <span>{person.name}</span>
         </a>
@@ -72,6 +73,10 @@ export default function Header() {
           </ul>
         </nav>
         <div className="header-tools">
+          <Search reduced={reduced} onOpen={(target) => {
+            setMenuOpen(false);
+            onOpen(target);
+          }} />
           <ThemeSwitch />
           <a className="header-resume" href={person.resume} target="_blank" rel="noreferrer">
             Résumé<span className="visually-hidden"> (PDF, opens in a new tab)</span>

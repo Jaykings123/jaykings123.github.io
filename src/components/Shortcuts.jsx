@@ -9,7 +9,7 @@ const JUMPS = [
   ['c', 'contact', 'Contact'],
 ];
 
-const typing = (target) => target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+const typing = (target) => target.isContentEditable || target.matches('input:not([type="radio"]), textarea, select');
 
 // Single-key shortcuts, for people who would rather not reach for the mouse.
 export default function Shortcuts({ onJump }) {
@@ -20,7 +20,7 @@ export default function Shortcuts({ onJump }) {
       if (!dialog.current.open) dialog.current.showModal();
     };
     const onKey = (event) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target) || document.querySelector('dialog[open]:not(.shortcuts)')) return;
       if (event.key === '?') {
         event.preventDefault();
         if (dialog.current.open) dialog.current.close();

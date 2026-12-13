@@ -178,12 +178,12 @@ export default function CorpusMap({ corpus, result, onOpen, reduced }) {
         if (q > 0.6) {
           res.results.forEach((r, rank) => {
             const [x, y] = screen[r.point.id];
-            label(x, y, [`${rank + 1} ${r.point.source}`, `${r.point.kind.toLowerCase()}, ${r.score.toFixed(2)}`], rank === 0);
+            label(x, y, [String(rank + 1)], rank === 0);
           });
         }
       }
 
-      if (hover >= 0 && !top.includes(hover)) {
+      if (hover >= 0) {
         const p = points[hover];
         const [x, y] = screen[hover];
         ctx.strokeStyle = `rgb(${palette.ink})`;

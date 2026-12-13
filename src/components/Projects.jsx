@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { earlier, projects } from '../data/portfolio';
 import CountUp from './CountUp';
+import { ProjectIcon } from './ProjectArt';
 import SystemDiagram from './SystemDiagram';
 
 // A small copy of a closed project's pipeline follows the pointer over its row.
@@ -80,9 +81,23 @@ function ExternalLink({ href, children }) {
 }
 
 export default function Projects({ openId, setOpenId, reduced }) {
+  const clicked = useRef(null);
   const fine = useFinePointer();
   const [hovered, setHovered] = useState(null);
   const preview = fine && hovered && hovered !== openId ? projects.find((p) => p.id === hovered) : null;
+
+  // Closing an earlier row moves every following title up. Preserve the
+  // clicked title's position before paint, then make room for the new details.
+  useLayoutEffect(() => {
+    if (!clicked.current) return;
+    const { button, top } = clicked.current;
+    clicked.current = null;
+    const shift = button.getBoundingClientRect().top - top;
+    if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+    if (top > window.innerHeight * 0.3 || top < 64) {
+      button.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+    }
+  }, [openId, reduced]);
 
   return (
     <section className="section" id="projects" aria-labelledby="projects-title">
@@ -104,11 +119,17 @@ export default function Projects({ openId, setOpenId, reduced }) {
                     className="project-toggle"
                     aria-expanded={open}
                     aria-controls={`panel-${p.id}`}
-                    onClick={() => setOpenId(open ? null : p.id)}
+                    onClick={({ currentTarget }) => {
+                      if (!open) clicked.current = { button: currentTarget, top: currentTarget.getBoundingClientRect().top };
+                      setOpenId(open ? null : p.id);
+                    }}
                     onPointerEnter={() => setHovered(p.id)}
                     onPointerLeave={() => setHovered(null)}
                   >
-                    <span className="project-title">{p.title}</span>
+                    <span className="project-title">
+                      <ProjectIcon id={p.id} />
+                      {p.title}
+                    </span>
                     <span className="project-summary">{p.summary}</span>
                     <span className="project-fact">{p.fact}</span>
                     <span className="project-icon" aria-hidden="true" />
@@ -136,7 +157,7 @@ export default function Projects({ openId, setOpenId, reduced }) {
                         )}
                       </div>
                       <div className="project-visual">
-                        <SystemDiagram steps={p.steps} title={p.title} />
+                        <SystemDiagram project={p} open={open} reduced={reduced} />
                         {p.stats && (
                           <dl className="stats">
                             {p.stats.map((stat) => (

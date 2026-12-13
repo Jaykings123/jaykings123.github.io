@@ -64,7 +64,7 @@ export default function App() {
       <a className="skip-link" href="#projects">
         Skip to projects
       </a>
-      <Header />
+      <Header reduced={reduced} onOpen={openTarget} />
       <main>
         <Hero onOpen={openTarget} reduced={reduced} />
         <Projects openId={openId} setOpenId={setOpenId} reduced={reduced} />

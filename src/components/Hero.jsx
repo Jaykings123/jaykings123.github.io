@@ -1,11 +1,7 @@
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { person } from '../data/portfolio';
-import { createCorpus, normalize, search } from '../lib/corpus';
-import CorpusMap from './CorpusMap';
 import KineticName from './KineticName';
-
-const corpus = createCorpus();
-const suggestions = ['retrieval', 'vLLM', 'LoRA', 'PostgreSQL', 'approvals', 'summarization'];
+import ProjectArt from './ProjectArt';
 
 function useClock(timeZone) {
   const format = () => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date());
@@ -19,150 +15,60 @@ function useClock(timeZone) {
   return time;
 }
 
-function Highlighted({ text, terms }) {
-  return text.split(/([A-Za-z0-9]+)/).map((part, i) => (i % 2 === 1 && terms.has(normalize(part)) ? <mark key={i}>{part}</mark> : part));
-}
-
 export default function Hero({ onOpen, reduced }) {
-  const [query, setQuery] = useState('retrieval');
-  const deferred = useDeferredValue(query);
-  const result = useMemo(() => search(corpus, deferred), [deferred]);
-  const inputRef = useRef(null);
-  const inputId = useId();
   const time = useClock(person.timeZone);
-
-  useEffect(() => {
-    const onKey = (event) => {
-      const tag = event.target.tagName;
-      if (event.key === '/' && !event.metaKey && !event.ctrlKey && tag !== 'INPUT' && tag !== 'TEXTAREA') {
-        event.preventDefault();
-        inputRef.current?.focus();
-        inputRef.current?.select();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  const trimmed = query.trim();
-  let status;
-  if (!trimmed) status = 'Type a tool or a task.';
-  else if (!result.results.length) status = `Nothing here matches “${trimmed}”. Try a tool or a task, like vLLM or retrieval.`;
-  else status = `${result.matched} matching sentence${result.matched === 1 ? '' : 's'}, best ${result.results.length} source${result.results.length === 1 ? '' : 's'}`;
 
   return (
     <section className="hero" id="top" aria-labelledby="hero-name">
       <div className="wrap hero-inner">
-        <h1 className="hero-name" id="hero-name">
-          <span className="visually-hidden">{person.name}</span>
-          <KineticName text={person.name} reduced={reduced} />
-        </h1>
-
+        <div className="hero-heading">
+          <p className="hero-location">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+              <path d="M2 12h20M4 6.5q8 2.5 16 0M4 17.5q8-2.5 16 0" />
+            </svg>
+            {person.city}, India <time>{time} IST</time>
+          </p>
+          <h1 className="hero-name" id="hero-name">
+            <span className="visually-hidden">{person.name}</span>
+            <KineticName text={person.name} reduced={reduced} stacked />
+          </h1>
+        </div>
         <div className="hero-copy">
           <p className="hero-intro">
-            {person.role} in {person.city}, building {person.focus}.
+            {person.role}. I build agents, search systems and private infrastructure for language models.
           </p>
           <div className="hero-actions">
             <a className="button button-accent" href={`mailto:${person.email}`}>
               Email me
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M4 16 16 4M5 4h11v11" />
+              </svg>
             </a>
             <a className="button button-line" href={person.resume} download>
               Download résumé
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4" />
+              </svg>
             </a>
           </div>
-          <dl className="hero-facts">
-            <div>
-              <dt>Now</dt>
-              <dd>AI/ML and automation engineer at Pucho.ai</dd>
-            </div>
-            <div>
-              <dt>Degree</dt>
-              <dd>B.E. in AI and ML, LD College of Engineering, 2026</dd>
-            </div>
-            <div>
-              <dt>Research</dt>
-              <dd>DocMatchNet-JEPA, on doctor–patient matching</dd>
-            </div>
-            <div>
-              <dt>Local time</dt>
-              <dd>
-                <time className="clock">{time}</time> in {person.city}, India
-              </dd>
-            </div>
-          </dl>
         </div>
-
-        <div className="hero-panel">
-          <form
-            className="search"
-            role="search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (result.results[0]) onOpen(result.results[0].point.target);
-            }}
-          >
-            <div className="search-head">
-              <label htmlFor={inputId} className="search-label">
-                Search everything on this site
-              </label>
-              <p className="search-note">
-                {corpus.points.length} sentences, placed by shared words, ranked with BM25
-              </p>
-            </div>
-            <div className="search-field">
-              <input
-                ref={inputRef}
-                id={inputId}
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                autoComplete="off"
-                spellCheck="false"
-                enterKeyHint="go"
-              />
-              <kbd aria-hidden="true">/</kbd>
-            </div>
-            <div className="search-suggest" aria-label="Example searches">
-              {suggestions.map((s) => (
-                <button key={s} type="button" aria-pressed={query === s} onClick={() => setQuery(s)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          </form>
-
-          <div className="hero-map">
-            <CorpusMap corpus={corpus} result={result} onOpen={onOpen} reduced={reduced} />
+        <ProjectArt onOpen={onOpen} reduced={reduced} />
+        <dl className="hero-facts">
+          <div>
+            <dt>Now</dt>
+            <dd><a href="#experience">AI/ML and automation engineer at Pucho.ai</a></dd>
           </div>
-
-          <div className="search-out">
-            <p className="search-status" aria-live="polite">
-              {status}
-            </p>
-            <ol className="search-results">
-              {result.results.map(({ point, score }, rank) => (
-                <li key={point.source}>
-                  <a
-                    href={`#${point.target.type === 'project' ? `project-${point.target.id}` : point.target.id}`}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      onOpen(point.target);
-                    }}
-                  >
-                    <span className="result-rank">{rank + 1}</span>
-                    <span className="result-source">
-                      {point.source} <span>{point.kind}</span>
-                    </span>
-                    <span className="result-text">
-                      <Highlighted text={point.text} terms={result.terms} />
-                    </span>
-                    <span className="result-score">{score.toFixed(2)}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
+          <div>
+            <dt>Degree</dt>
+            <dd><a href="#about">B.E. in AI and ML, LD College of Engineering, 2026</a></dd>
           </div>
-        </div>
+          <div>
+            <dt>Research</dt>
+            <dd><a href="#research">DocMatchNet-JEPA, on doctor–patient matching</a></dd>
+          </div>
+        </dl>
       </div>
     </section>
   );
