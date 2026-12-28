@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { person } from '../data/portfolio';
+import AgentReel from './AgentReel';
 import KineticName from './KineticName';
 import ProjectArt from './ProjectArt';
 
@@ -30,10 +31,13 @@ export default function Hero({ onOpen, reduced }) {
             </svg>
             {person.city}, India <time>{time} IST</time>
           </p>
-          <h1 className="hero-name" id="hero-name">
-            <span className="visually-hidden">{person.name}</span>
-            <KineticName text={person.name} reduced={reduced} stacked />
-          </h1>
+          <div className="hero-signature">
+            <h1 className="hero-name" id="hero-name">
+              <span className="visually-hidden">{person.name}</span>
+              <KineticName text={person.name} reduced={reduced} stacked />
+            </h1>
+            <AgentReel onOpen={onOpen} />
+          </div>
         </div>
         <div className="hero-copy">
           <p className="hero-intro">

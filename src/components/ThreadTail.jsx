@@ -9,6 +9,7 @@ export default function ThreadTail({ reduced }) {
     const canvas = path.closest('button');
     const hero = canvas.closest('.hero-inner');
     const name = hero.querySelector('.hero-name');
+    const reel = hero.querySelector('.reel-trigger');
     const wide = matchMedia('(min-width: 741px)');
     let x, y, height, frame, current = 0, goal = 0;
 
@@ -32,9 +33,10 @@ export default function ThreadTail({ reduced }) {
       const text = name.getBoundingClientRect();
       const scale = 256 / art.width;
       path.setAttribute('stroke-width', 1.4 * scale);
-      x = (text.left + text.width * 0.445 - art.left) * scale;
-      y = (text.top + text.height * 0.25 - art.top) * scale;
-      height = text.height * 0.44 * scale;
+      const start = reel.getBoundingClientRect();
+      x = (start.right + 12 - art.left) * scale;
+      y = (start.top + start.height / 2 - art.top) * scale;
+      height = Math.min(text.height * 0.44 * scale, (7.5 - x) * 0.39);
       paint();
     }
     function tick() {
@@ -50,7 +52,7 @@ export default function ThreadTail({ reduced }) {
     }
     measure();
     const observer = new ResizeObserver(measure);
-    [hero, name, canvas].forEach((el) => observer.observe(el));
+    [hero, name, canvas, reel].forEach((el) => observer.observe(el));
     if (!reduced) {
       hero.addEventListener('pointermove', move);
       hero.addEventListener('pointerleave', move);
